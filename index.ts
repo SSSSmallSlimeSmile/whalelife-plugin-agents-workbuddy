@@ -91,7 +91,27 @@ async function workbuddyRun(cfg: Config, prompt: string, sessionId?: string): Pr
 
 const ledger = makeJobs(join(DATA, "jobs"));
 
+
+/** 父插件 0.7.0 起才支持拆包。低于它时我们跑不起来，这里给一句明话，不留个半死的故障。
+ *  为什么不用 depends: [agents]：宿主对跨插件服务依赖一律 pin 成常驻（「使用其他服务或依赖」），
+ *  子插件就不能休眠了（core/runtime.ts 的 get()）。所以改成自己读父插件 version 自查。 */
+function splitParentOk(version: string): boolean {
+  const [major, minor] = version.split(".").map(Number);
+  return major > 0 || (major === 0 && minor >= 7);
+}
+async function requireSplitParent(): Promise<void> {
+  let version = "";
+  try {
+    const y = await readFile(join(HERE, "..", "..", "plugin.yaml"), "utf8");
+    version = String(y.match(/^version:\s*([^\s#]+)/m)?.[1] ?? "").replace(/^["']|["']$/g, "");
+  } catch { /* 读不到 = 不匹配 */ }
+  if (!splitParentOk(version)) {
+    throw new Error(`版本不匹配：本子插件需要"无头代理"父插件 0.7.0 或更高（当前读到 ${version || "读不到版本"}）。请升级父插件后重载。`);
+  }
+}
+
 export async function apply(ctx: Context) {
+  await requireSplitParent();
   let cfg: Config = normalize(null);
   const reload = async () => {
     try {
