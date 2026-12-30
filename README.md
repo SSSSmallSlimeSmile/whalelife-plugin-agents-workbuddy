@@ -1,5 +1,21 @@
 # 无头 WorkBuddy（CodeBuddy CLI）· 接入说明
 
+> **这个仓库是什么**：WhaleLife「无头代理」父插件（`agents`）下的子插件 —— `agents/workbuddy`。
+> 它不是独立插件：代码里 `../../shared/*.ts`（jobs / notify / finish / quota / platform / reconcile）来自父插件 `plugins/agents/shared/`。
+> 装上父插件 `agents` 之后，这个目录落在 `plugins/agents/sub/workbuddy/`，宿主里的 id 就是 `agents/workbuddy`。
+
+## 怎么装
+
+1. 先装父插件「无头代理」（`whalelife-plugin-agents`）。
+2. 再把这个仓库装成子插件（安装 id 写 `agents/workbuddy`，落到 `plugins/agents/sub/workbuddy/`）。
+3. 重新加载 `agents`，在「无头代理」页里能看到「无头 WorkBuddy」那张卡，点「打开」进入它自己的页。
+
+## 需要什么
+
+- WhaleLife 宿主 `>=0.1.40 <0.2.0`
+- 父插件 `agents` 已装（shared 从这里来）
+- 本机有 workbuddy（CLL）CLI，登录态按各家 README
+
 WhaleLife 的 `agents/workbuddy` 子插件调 WorkBuddy。网关（`--serve`）在跑时走 ACP 会话（有 `session_id`、可续聊）；网关不在时退回 CodeBuddy CLI 的 `-p`。
 
 ## WhaleLife 怎么调它
